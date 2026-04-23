@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Brain on TikTok</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050508;
+    --surface: #0d0d14;
+    --card: #12121c;
+    --accent1: #ff2d55;
+    --accent2: #00f5d4;
+    --accent3: #bf5af2;
+    --accent4: #ffd60a;
+    --text: #f0eeff;
+    --muted: #6e6b8a;
+    --glow1: rgba(255,45,85,0.3);
+    --glow2: rgba(0,245,212,0.3);
+    --glow3: rgba(191,90,242,0.3);
+  }
+
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+
+  html { scroll-behavior: smooth; }
+
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--accent1);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, background 0.2s;
+    mix-blend-mode: screen;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--accent2);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all 0.15s ease;
+    mix-blend-mode: screen;
+  }
+
+
+  /* Noise overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9997;
+    opacity: 0.4;
+  }
+
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    padding: 40px 20px;
+  }
+
+
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,45,85,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,45,85,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridPulse 8s ease-in-out infinite;
+  }
+  @keyframes gridPulse {
+    0%,100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+
+
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+  }
+  .orb1 { width: 500px; height: 500px; background: var(--glow1); top: -150px; left: -100px; animation: drift1 12s ease-in-out infinite; }
+  .orb2 { width: 400px; height: 400px; background: var(--glow2); bottom: -100px; right: -100px; animation: drift2 10s ease-in-out infinite; }
+  .orb3 { width: 300px; height: 300px; background: var(--glow3); top: 50%; left: 50%; transform: translate(-50%,-50%); animation: drift3 14s ease-in-out infinite; }
+
+
+  @keyframes drift1 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(60px,40px)} }
+  @keyframes drift2 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-50px,-30px)} }
+  @keyframes drift3 { 0%,100%{transform:translate(-50%,-50%) scale(1)} 50%{transform:translate(-50%,-50%) scale(1.3)} }
+
+
+  .hero-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--accent2);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    position: relative;
+    animation: fadeUp 0.8s ease both;
+  }
+  .hero-tag::before, .hero-tag::after {
+    content: '—';
+    margin: 0 12px;
+    opacity: 0.5;
+  }
+
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(72px, 14vw, 180px);
+    line-height: 0.9;
+    letter-spacing: -2px;
+    text-align: center;
+    position: relative;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+  h1 .line1 { display: block; color: var(--text); }
+  h1 .line2 { display: block; color: var(--accent1); text-shadow: 0 0 60px var(--glow1); }
+  h1 .line3 { display: block; color: var(--accent2); text-shadow: 0 0 60px var(--glow2); }
+
+
+  .hero-sub {
+    font-size: 16px;
+    font-weight: 300;
+    color: var(--muted);
+    max-width: 480px;
+    text-align: center;
+    margin-top: 28px;
+    line-height: 1.7;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 36px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    animation: fadeUp 0.8s 0.6s ease both;
+  }
+  .scroll-line {
+    width: 1px;
+    height: 60px;
+    background: linear-gradient(to bottom, transparent, var(--accent1));
+    animation: scrollDown 2s ease-in-out infinite;
+  }
+  @keyframes scrollDown { 0%,100%{transform:scaleY(1);opacity:1} 50%{transform:scaleY(0.5);opacity:0.4} }
+
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+
+  /* ── SECTIONS ── */
+  section {
+    padding: 100px 40px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.35em;
+    color: var(--accent3);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+
+  h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(44px, 7vw, 88px);
+    line-height: 0.95;
+    margin-bottom: 48px;
+    letter-spacing: 1px;
+  }
+
+
+  /* ── DOPAMINE SECTION ── */
+  #dopamine {
+    position: relative;
+  }
+
+
+  .dopamine-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: center;
+  }
+
+
+  .dopamine-visual {
+    position: relative;
+    height: 420px;
+  }
+
+
+  .brain-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+
+  .brain-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid;
+    animation: ringPulse 3s ease-in-out infinite;
+  }
+  .br1 { width:120px; height:120px; border-color: var(--accent1); animation-delay: 0s; }
+  .br2 { width:200px; height:200px; border-color: var(--accent3); animation-delay: 0.5s; opacity:0.6; }
+  .br3 { width:290px; height:290px; border-color: var(--accent2); animation-delay: 1s; opacity:0.3; }
+  .br4 { width:380px; height:380px; border-color: var(--accent1); animation-delay: 1.5s; opacity:0.15; }
+
+
+  @keyframes ringPulse {
+    0%,100% { transform: scale(1); opacity: var(--op, 0.8); }
+    50% { transform: scale(1.06); opacity: 0.3; }
+  }
+
+
+  .brain-core {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--accent1), #7a0020);
+    box-shadow: 0 0 40px var(--glow1), 0 0 80px var(--glow1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    z-index: 2;
+    animation: corePulse 2s ease-in-out infinite;
+    position: relative;
+  }
+  @keyframes corePulse {
+    0%,100% { box-shadow: 0 0 40px var(--glow1), 0 0 80px var(--glow1); }
+    50% { box-shadow: 0 0 70px var(--glow1), 0 0 130px var(--glow1), 0 0 180px rgba(255,45,85,0.15); }
+  }
+
+
+  /* Dopamine particles */
+  .particle {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent4);
+    box-shadow: 0 0 10px var(--accent4);
+    animation: orbit linear infinite;
+  }
+  @keyframes orbit {
+    from { transform: rotate(var(--start)) translateX(var(--r)) rotate(calc(-1 * var(--start))); }
+    to { transform: rotate(calc(var(--start) + 360deg)) translateX(var(--r)) rotate(calc(-1 * (var(--start) + 360deg))); }
+  }
+
+
+  .dopamine-text h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: var(--accent1);
+    margin-bottom: 16px;
+    letter-spacing: 1px;
+  }
+  .dopamine-text p {
+    color: var(--muted);
+    line-height: 1.8;
+    font-size: 15px;
+    margin-bottom: 20px;
+    font-weight: 300;
+  }
+  .dopamine-text p strong { color: var(--text); font-weight: 500; }
+
+
+  .stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255,45,85,0.1);
+    border: 1px solid rgba(255,45,85,0.3);
+    padding: 10px 18px;
+    border-radius: 100px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    margin: 6px 4px 6px 0;
+    color: var(--accent1);
+    transition: all 0.2s;
+  }
+  .stat-pill:hover {
+    background: rgba(255,45,85,0.2);
+    transform: translateY(-2px);
+  }
+  .stat-pill .num { font-size: 20px; font-weight: 700; }
+
+
+  /* ── ATTENTION SPAN ── */
+  #attention {
+    position: relative;
+  }
+
+
+  .attention-chart {
+    position: relative;
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 24px;
+    padding: 48px;
+    overflow: hidden;
+  }
+  .attention-chart::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,245,212,0.03), transparent 50%);
+  }
+
+
+  .chart-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    margin-bottom: 32px;
+    text-transform: uppercase;
+  }
+
+
+  .bar-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+
+  .bar-row {
+    display: grid;
+    grid-template-columns: 180px 1fr 60px;
+    align-items: center;
+    gap: 16px;
+  }
+
+
+  .bar-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    text-align: right;
+  }
+
+
+  .bar-track {
+    height: 32px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+  }
+
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 6px;
+    position: relative;
+    transition: width 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+    width: 0;
+  }
+  .bar-fill.animated { width: var(--w); }
+  .bar-fill::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 40px;
+    height: 100%;
+    background: rgba(255,255,255,0.2);
+    border-radius: 0 6px 6px 0;
+  }
+
+
+  .bar-val {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+
+  .divider-line {
+    border: none;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    margin: 48px 0;
+  }
+
+
+  /* ── BRAIN EFFECTS GRID ── */
+  #effects {
+    position: relative;
+  }
+
+
+  .effects-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+
+  .effect-card {
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 20px;
+    padding: 32px 28px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.3s ease, border-color 0.3s ease;
+  }
+  .effect-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--card-glow);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .effect-card:hover { transform: translateY(-6px); border-color: var(--card-border); }
+  .effect-card:hover::before { opacity: 1; }
+
+
+  .effect-card[data-color="red"] {
+    --card-border: rgba(255,45,85,0.4);
+    --card-glow: linear-gradient(135deg, rgba(255,45,85,0.07), transparent);
+  }
+  .effect-card[data-color="teal"] {
+    --card-border: rgba(0,245,212,0.4);
+    --card-glow: linear-gradient(135deg, rgba(0,245,212,0.07), transparent);
+  }
+  .effect-card[data-color="purple"] {
+    --card-border: rgba(191,90,242,0.4);
+    --card-glow: linear-gradient(135deg, rgba(191,90,242,0.07), transparent);
+  }
+  .effect-card[data-color="yellow"] {
+    --card-border: rgba(255,214,10,0.4);
+    --card-glow: linear-gradient(135deg, rgba(255,214,10,0.07), transparent);
+  }
+  .effect-card[data-color="orange"] {
+    --card-border: rgba(255,149,0,0.4);
+    --card-glow: linear-gradient(135deg, rgba(255,149,0,0.07), transparent);
+  }
+  .effect-card[data-color="blue"] {
+    --card-border: rgba(10,132,255,0.4);
+    --card-glow: linear-gradient(135deg, rgba(10,132,255,0.07), transparent);
+  }
+
+
+  .effect-icon {
+    font-size: 38px;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+
+  .effect-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+  }
+
+
+  .effect-body {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+
+  .effect-badge {
+    position: absolute;
+    top: 20px; right: 20px;
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    padding: 4px 10px;
+    border-radius: 100px;
+    text-transform: uppercase;
+  }
+  .badge-neg { background: rgba(255,45,85,0.15); color: var(--accent1); }
+  .badge-pos { background: rgba(0,245,212,0.15); color: var(--accent2); }
+  .badge-mix { background: rgba(191,90,242,0.15); color: var(--accent3); }
+
+
+  /* ── TIMELINE ── */
+  #timeline {
+    position: relative;
+  }
+
+
+  .timeline-wrap {
+    position: relative;
+    padding-left: 40px;
+  }
+  .timeline-wrap::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--accent1), var(--accent3), var(--accent2));
+    border-radius: 2px;
+  }
+
+
+  .tl-item {
+    position: relative;
+    padding: 0 0 48px 40px;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .tl-item.visible { opacity: 1; transform: translateX(0); }
+
+
+  .tl-dot {
+    position: absolute;
+    left: -49px;
+    top: 4px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--dot-color);
+    box-shadow: 0 0 16px var(--dot-color);
+    border: 3px solid var(--bg);
+  }
+
+
+  .tl-time {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--dot-color);
+    letter-spacing: 0.15em;
+    margin-bottom: 8px;
+  }
+
+
+  .tl-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+
+
+  .tl-body {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.7;
+    max-width: 560px;
+    font-weight: 300;
+  }
+
+
+  /* ── COUNTER SECTION ── */
+  #counter-section {
+    text-align: center;
+    position: relative;
+    padding: 80px 40px;
+  }
+
+
+  .big-counter {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(80px, 15vw, 180px);
+    line-height: 1;
+    color: var(--accent1);
+    text-shadow: 0 0 80px var(--glow1);
+    letter-spacing: -2px;
+  }
+
+
+  .counter-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 18px;
+    color: var(--muted);
+    margin-top: 8px;
+    font-weight: 300;
+    letter-spacing: 0.05em;
+  }
+
+
+  .counter-note {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 4px;
+    opacity: 0.5;
+  }
+
+
+  .counters-row {
+    display: flex;
+    justify-content: center;
+    gap: 80px;
+    flex-wrap: wrap;
+    margin-top: 40px;
+  }
+
+
+  /* ── RECOVERY ── */
+  #recovery {
+    position: relative;
+  }
+
+
+  .recovery-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+
+  .rec-card {
+    background: var(--card);
+    border: 1px solid rgba(0,245,212,0.1);
+    border-radius: 20px;
+    padding: 32px;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .rec-card:hover {
+    border-color: rgba(0,245,212,0.3);
+    transform: translateY(-4px);
+  }
+
+
+  .rec-step {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 72px;
+    line-height: 1;
+    color: rgba(0,245,212,0.15);
+    margin-bottom: 8px;
+  }
+
+
+  .rec-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    color: var(--accent2);
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+  }
+
+
+  .rec-body {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+
+  /* ── INTERACTIVE QUIZ ── */
+  #quiz-section {
+    position: relative;
+  }
+
+
+  .quiz-card {
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 24px;
+    padding: 56px;
+    position: relative;
+    overflow: hidden;
+  }
+  .quiz-card::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 260px; height: 260px;
+    background: radial-gradient(circle, rgba(191,90,242,0.15), transparent 70%);
+    border-radius: 50%;
+  }
+
+
+  .quiz-q {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 38px;
+    letter-spacing: 0.5px;
+    margin-bottom: 32px;
+    max-width: 600px;
+    line-height: 1.1;
+  }
+
+
+  .quiz-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+
+  .quiz-opt {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 18px 22px;
+    font-size: 14px;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+  }
+  .quiz-opt:hover { background: rgba(191,90,242,0.1); border-color: rgba(191,90,242,0.4); transform: translateY(-2px); }
+  .quiz-opt.correct { background: rgba(0,245,212,0.15); border-color: var(--accent2); color: var(--accent2); }
+  .quiz-opt.wrong { background: rgba(255,45,85,0.15); border-color: var(--accent1); color: var(--accent1); }
+
+
+  .quiz-feedback {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.7;
+    font-weight: 300;
+    display: none;
+    padding: 16px 20px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 12px;
+    border-left: 3px solid var(--accent3);
+  }
+  .quiz-feedback.show { display: block; }
+
+
+  .quiz-nav {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+    align-items: center;
+  }
+
+
+  .btn {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    padding: 12px 24px;
+    border-radius: 100px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .btn-primary {
+    background: var(--accent1);
+    color: white;
+  }
+  .btn-primary:hover { background: #ff4f6e; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,45,85,0.3); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .btn-ghost:hover { color: var(--text); border-color: rgba(255,255,255,0.3); }
+
+
+  .quiz-progress {
+    display: flex;
+    gap: 6px;
+    margin-left: auto;
+  }
+  .quiz-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.15); transition: all 0.3s; }
+  .quiz-dot.active { background: var(--accent3); box-shadow: 0 0 8px var(--glow3); }
+  .quiz-dot.done { background: var(--accent2); }
+
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 60px 40px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+  }
+
+
+  /* Intersection Observer targets */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--accent1); border-radius: 4px; }
+
+
+  /* Live ticker */
+  .ticker-wrap {
+    background: var(--accent1);
+    padding: 10px 0;
+    overflow: hidden;
+    position: relative;
+  }
+  .ticker-inner {
+    display: flex;
+    white-space: nowrap;
+    animation: ticker 30s linear infinite;
+  }
+  .ticker-item {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 0.1em;
+    padding: 0 40px;
+    color: white;
+    opacity: 0.9;
+  }
+  .ticker-item span { opacity: 0.5; margin: 0 16px; }
+  @keyframes ticker { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+
+  @media (max-width: 768px) {
+    .dopamine-layout, .effects-grid, .recovery-grid { grid-template-columns: 1fr; }
+    .quiz-options { grid-template-columns: 1fr; }
+    .bar-row { grid-template-columns: 120px 1fr 50px; }
+    section { padding: 60px 20px; }
+    .quiz-card { padding: 32px 24px; }
+    .counters-row { gap: 40px; }
+  }
+</style>
+</head>
+<body>
+
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid"></div>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+
+
+  <div class="hero-tag">neuroscience × digital culture</div>
+  <h1>
+    <span class="line1">YOUR BRAIN</span>
+    <span class="line2">ON</span>
+    <span class="line3">TIKTOK</span>
+  </h1>
+  <p class="hero-sub">
+    An interactive deep-dive into how short-form video is rewiring your dopamine system, shrinking your attention span, and changing how you think.
+  </p>
+
+
+  <div class="scroll-hint">
+    <span>SCROLL</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker-inner">
+    <span class="ticker-item">DOPAMINE SURGE<span>✦</span></span>
+    <span class="ticker-item">ATTENTION SPAN: 8 SECONDS<span>✦</span></span>
+    <span class="ticker-item">1 BILLION DAILY USERS<span>✦</span></span>
+    <span class="ticker-item">AMYGDALA ACTIVATION<span>✦</span></span>
+    <span class="ticker-item">PREFRONTAL CORTEX WEAKENING<span>✦</span></span>
+    <span class="ticker-item">REWARD LOOP HIJACK<span>✦</span></span>
+    <span class="ticker-item">DOPAMINE SURGE<span>✦</span></span>
+    <span class="ticker-item">ATTENTION SPAN: 8 SECONDS<span>✦</span></span>
+    <span class="ticker-item">1 BILLION DAILY USERS<span>✦</span></span>
+    <span class="ticker-item">AMYGDALA ACTIVATION<span>✦</span></span>
+    <span class="ticker-item">PREFRONTAL CORTEX WEAKENING<span>✦</span></span>
+    <span class="ticker-item">REWARD LOOP HIJACK<span>✦</span></span>
+  </div>
+</div>
+
+
+<!-- DOPAMINE -->
+<section id="dopamine">
+  <div class="section-label">01 — The Reward System</div>
+  <h2>THE DOPAMINE<br>MACHINE</h2>
+  <div class="dopamine-layout">
+    <div class="dopamine-visual">
+      <div class="brain-container">
+        <div class="brain-ring br4"></div>
+        <div class="brain-ring br3"></div>
+        <div class="brain-ring br2"></div>
+        <div class="brain-ring br1"></div>
+        <div class="brain-core">🧠</div>
+      </div>
+    </div>
+    <div class="dopamine-text reveal">
+      <h3>Instant Reward Loops</h3>
+      <p>Every time you swipe to a new TikTok, your brain releases a <strong>micro-burst of dopamine</strong> — the same chemical involved in eating, sex, and gambling. The unpredictability of what comes next (funny? shocking? satisfying?) is a textbook variable-reward schedule.</p>
+      <p>This is identical to the mechanism behind <strong>slot machines</strong>. You can't stop because your brain has been conditioned to keep pulling the lever. The algorithm is designed by some of the world's best engineers to keep you hooked.</p>
+      <div>
+        <div class="stat-pill"><span class="num">200%</span> dopamine spike vs. regular browsing</div>
+        <div class="stat-pill"><span class="num">95</span> avg. videos watched per session</div>
+        <div class="stat-pill"><span class="num">52</span> avg. minutes per day on TikTok</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<hr class="divider-line" style="max-width:1100px;margin:0 auto;">
+
+
+<!-- ATTENTION -->
+<section id="attention">
+  <div class="section-label">02 — Cognitive Capacity</div>
+  <h2>THE SHRINKING<br>ATTENTION SPAN</h2>
+
+
+  <div class="attention-chart reveal">
+    <div class="chart-title">// Average Human Attention Span — 2000 to Present</div>
+    <div class="bar-chart">
+      <div class="bar-row">
+        <div class="bar-label">Year 2000</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="--w: 85%; background: linear-gradient(90deg, var(--accent2), #00b8a3);" data-animated="false"></div>
+        </div>
+        <div class="bar-val">12 sec</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label">2010</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="--w: 72%; background: linear-gradient(90deg, var(--accent3), #8a3fb5);" data-animated="false"></div>
+        </div>
+        <div class="bar-val">10 sec</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label">2015</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="--w: 60%; background: linear-gradient(90deg, var(--accent4), #cc9000);" data-animated="false"></div>
+        </div>
+        <div class="bar-val">8.5 sec</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label">2020 (TikTok era)</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="--w: 55%; background: linear-gradient(90deg, #ff6b35, #cc3a00);" data-animated="false"></div>
+        </div>
+        <div class="bar-val">8 sec</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label">Heavy Users (2024)</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="--w: 35%; background: linear-gradient(90deg, var(--accent1), #8a0020);" data-animated="false"></div>
+        </div>
+        <div class="bar-val">~5 sec</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label" style="color:var(--muted);font-style:italic;">Goldfish (for reference)</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="--w: 65%; background: linear-gradient(90deg, rgba(255,255,255,0.15), rgba(255,255,255,0.05));" data-animated="false"></div>
+        </div>
+        <div class="bar-val" style="color:var(--muted);">9 sec</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- LIVE COUNTER -->
+<section id="counter-section">
+  <div class="section-label" style="text-align:center;">03 — Scale</div>
+  <div class="counters-row">
+    <div>
+      <div class="big-counter" id="videoCount">0</div>
+      <div class="counter-label">TikTok videos watched</div>
+      <div class="counter-note">since you opened this page</div>
+    </div>
+    <div>
+      <div class="big-counter" id="minuteCount" style="color: var(--accent2); text-shadow: 0 0 80px var(--glow2);">0</div>
+      <div class="counter-label">minutes of content consumed</div>
+      <div class="counter-note">globally right now</div>
+    </div>
+  </div>
+</section>
+
+
+<hr class="divider-line" style="max-width:1100px;margin:0 auto;">
+
+
+<!-- EFFECTS GRID -->
+<section id="effects">
+  <div class="section-label">04 — Brain Regions Affected</div>
+  <h2>WHAT IT DOES<br>TO YOUR BRAIN</h2>
+
+
+  <div class="effects-grid">
+    <div class="effect-card reveal" data-color="red">
+      <span class="effect-badge badge-neg">Negative</span>
+      <span class="effect-icon">⚡</span>
+      <div class="effect-title">Prefrontal Cortex Weakening</div>
+      <div class="effect-body">The region responsible for focus, decision-making, and impulse control becomes less active. Chronic short-form consumption reduces your capacity for deep, sustained thought.</div>
+    </div>
+    <div class="effect-card reveal" data-color="teal">
+      <span class="effect-badge badge-pos">Neutral</span>
+      <span class="effect-icon">🎯</span>
+      <div class="effect-title">Amygdala Hypersensitivity</div>
+      <div class="effect-body">Your emotional processing center becomes hyper-responsive to emotional stimuli. Content engineered for maximum emotional reaction trains your brain to seek intensity constantly.</div>
+    </div>
+    <div class="effect-card reveal" data-color="purple">
+      <span class="effect-badge badge-mix">Complex</span>
+      <span class="effect-icon">🔄</span>
+      <div class="effect-title">Default Mode Network Disruption</div>
+      <div class="effect-body">Constant stimulation prevents your brain from entering its natural resting state — crucial for creativity, memory consolidation, and self-reflection.</div>
+    </div>
+    <div class="effect-card reveal" data-color="yellow">
+      <span class="effect-badge badge-neg">Negative</span>
+      <span class="effect-icon">😴</span>
+      <div class="effect-title">Sleep Disruption</div>
+      <div class="effect-body">Blue light and dopamine spikes before bed suppress melatonin and delay sleep onset. A single late-night TikTok session can reduce deep sleep by up to 24%.</div>
+    </div>
+    <div class="effect-card reveal" data-color="orange">
+      <span class="effect-badge badge-pos">Positive</span>
+      <span class="effect-icon">🌐</span>
+      <div class="effect-title">Visual Processing Boost</div>
+      <div class="effect-body">Some research suggests heavy video consumers develop faster visual processing speeds and improved pattern recognition — a genuine cognitive adaptation.</div>
+    </div>
+    <div class="effect-card reveal" data-color="blue">
+      <span class="effect-badge badge-neg">Negative</span>
+      <span class="effect-icon">🧩</span>
+      <div class="effect-title">Working Memory Load</div>
+      <div class="effect-body">Rapid-fire content fragmentation taxes working memory. Studies show heavy users struggle significantly more with multi-step tasks that require holding information in mind.</div>
+    </div>
+  </div>
+</section>
+
+
+<hr class="divider-line" style="max-width:1100px;margin:0 auto;">
+
+
+<!-- TIMELINE -->
+<section id="timeline">
+  <div class="section-label">05 — What Happens In Your Session</div>
+  <h2>YOUR BRAIN:<br>MINUTE BY MINUTE</h2>
+
+
+  <div class="timeline-wrap">
+    <div class="tl-item" style="--dot-color: var(--accent2);">
+      <div class="tl-dot"></div>
+      <div class="tl-time">0:00 — 0:30</div>
+      <div class="tl-title">First Hit</div>
+      <div class="tl-body">You open the app. Dopamine begins releasing. Your brain registers novelty — the algorithm surfaces content tailored precisely to your interests, providing immediate validation and stimulation.</div>
+    </div>
+    <div class="tl-item" style="--dot-color: var(--accent4);">
+      <div class="tl-dot"></div>
+      <div class="tl-time">2:00 — 5:00</div>
+      <div class="tl-title">The Loop Begins</div>
+      <div class="tl-body">Your brain enters a low-resistance scrolling state. The cost of each swipe is nearly zero, while the potential reward (a great video) keeps the dopamine anticipation high. You're now in a variable reward loop.</div>
+    </div>
+    <div class="tl-item" style="--dot-color: var(--accent3);">
+      <div class="tl-dot"></div>
+      <div class="tl-time">10:00 — 20:00</div>
+      <div class="tl-title">Tolerance Sets In</div>
+      <div class="tl-body">Your baseline dopamine has adjusted upward. Content that seemed stimulating earlier now feels boring faster. You skip more, swipe harder, search for a bigger hit. This is behavioral tolerance — the same mechanism seen in substance use.</div>
+    </div>
+    <div class="tl-item" style="--dot-color: var(--accent1);">
+      <div class="tl-dot"></div>
+      <div class="tl-time">30:00+</div>
+      <div class="tl-title">Dissociation State</div>
+      <div class="tl-body">After prolonged scrolling, many users report entering a zombie-like state — conscious but not engaged, watching without truly processing. Your prefrontal cortex has stepped back. You're on autopilot.</div>
+    </div>
+    <div class="tl-item" style="--dot-color: rgba(255,255,255,0.3);">
+      <div class="tl-dot" style="background: rgba(255,255,255,0.2); box-shadow: none;"></div>
+      <div class="tl-time">After You Stop</div>
+      <div class="tl-title">The Crash</div>
+      <div class="tl-body">Dopamine drops below baseline. Normal activities feel dull by comparison. Your brain craves that stimulation again — often within minutes. This cycle, repeated daily, gradually reshapes your reward circuitry.</div>
+    </div>
+  </div>
+</section>
+
+
+<hr class="divider-line" style="max-width:1100px;margin:0 auto;">
+
+
+<!-- QUIZ -->
+<section id="quiz-section">
+  <div class="section-label">06 — Test Yourself</div>
+  <h2>HOW MUCH DO<br>YOU KNOW?</h2>
+
+
+  <div class="quiz-card reveal" id="quizCard">
+    <div class="quiz-q" id="quizQ"></div>
+    <div class="quiz-options" id="quizOpts"></div>
+    <div class="quiz-feedback" id="quizFeedback"></div>
+    <div class="quiz-nav">
+      <button class="btn btn-ghost" id="quizNext" style="display:none;" onclick="nextQ()">Next →</button>
+      <div class="quiz-progress" id="quizProgress"></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- RECOVERY -->
+<section id="recovery">
+  <div class="section-label">07 — The Way Back</div>
+  <h2>RECLAIMING<br>YOUR BRAIN</h2>
+
+
+  <div class="recovery-grid">
+    <div class="rec-card reveal">
+      <div class="rec-step">01</div>
+      <div class="rec-title">Digital Sunsets</div>
+      <div class="rec-body">Stop all screens 90 minutes before bed. Your melatonin and deep sleep quality will measurably improve within 3 days. This is the single highest-impact change you can make.</div>
+    </div>
+    <div class="rec-card reveal">
+      <div class="rec-step">02</div>
+      <div class="rec-title">Boredom Exposure</div>
+      <div class="rec-body">Intentionally sit with boredom for 10 minutes daily. No phone, no media. This reactivates your Default Mode Network and restores baseline creativity and self-awareness.</div>
+    </div>
+    <div class="rec-card reveal">
+      <div class="rec-step">03</div>
+      <div class="rec-title">Long-Form Re-Training</div>
+      <div class="rec-body">Read books, watch 20+ minute videos, or listen to long podcasts without skipping. Each session rebuilds your tolerance for sustained attention — a skill, not a fixed trait.</div>
+    </div>
+    <div class="rec-card reveal">
+      <div class="rec-step">04</div>
+      <div class="rec-title">App Time Limits</div>
+      <div class="rec-body">Research shows hard time limits (set by a second person whose password you don't know) are 3× more effective than self-imposed "I'll just use it less" intentions.</div>
+    </div>
+  </div>
+</section>
+
+
+<footer>
+  <p>BUILT FOR AWARENESS — NOT FEAR &nbsp;✦&nbsp; SOURCES: NIH, AMERICAN PSYCHOLOGICAL ASSOCIATION, MICROSOFT ATTENTION RESEARCH, MIT MEDIA LAB</p>
+</footer>
+
+
+<script>
+// Cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.left = mx + 'px'; cursor.style.top = my + 'px'; });
+function animRing() {
+  rx += (mx - rx) * 0.12; ry += (my - ry) *.12;
+  ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+document.querySelectorAll('a,button,.quiz-opt,.effect-card,.rec-card').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursor.style.transform = 'translate(-50%,-50%) scale(2)'; ring.style.transform = 'translate(-50%,-50%) scale(1.5)'; });
+  el.addEventListener('mouseleave', () => { cursor.style.transform = 'translate(-50%,-50%) scale(1)'; ring.style.transform = 'translate(-50%,-50%) scale(1)'; });
+});
+
+
+// Particles orbiting brain
+const bc = document.querySelector('.brain-container');
+const particles = [
+  { r: '90px', dur: '3s', color: '#ffd60a', start: '0deg' },
+  { r: '130px', dur: '5s', color: '#00f5d4', start: '120deg' },
+  { r: '100px', dur: '4s', color: '#bf5af2', start: '240deg' },
+  { r: '155px', dur: '7s', color: '#ff2d55', start: '60deg' },
+];
+particles.forEach(p => {
+  const el = document.createElement('div');
+  el.className = 'particle';
+  el.style.setProperty('--r', p.r);
+  el.style.setProperty('--start', p.start);
+  el.style.animationDuration = p.dur;
+  el.style.background = p.color;
+  el.style.boxShadow = `0 0 10px ${p.color}`;
+  bc.appendChild(el);
+});
+
+
+// Intersection Observer
+const revealEls = document.querySelectorAll('.reveal, .tl-item');
+const revObs = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), e.target.dataset.delay || 0);
+      revObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.15 });
+revealEls.forEach((el, i) => { el.dataset.delay = (i % 3) * 100; revObs.observe(el); });
+
+
+// Bar chart animation
+const barFills = document.querySelectorAll('.bar-fill');
+const barObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('animated'), 200);
+      barObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.3 });
+barFills.forEach(b => barObs.observe(b));
+
+
+// Live counter
+let startTime = Date.now();
+function updateCounters() {
+  const secs = (Date.now() - startTime) / 1000;
+  // TikTok: ~1 billion videos per day = ~11574 per second
+  const videos = Math.floor(secs * 11574);
+  document.getElementById('videoCount').textContent = videos.toLocaleString();
+  // Minutes of content: avg video 30s, so 11574 * 0.5 min per sec = 5787 minutes/sec globally
+  const mins = Math.floor(secs * 5787);
+  document.getElementById('minuteCount').textContent = mins.toLocaleString();
+  requestAnimationFrame(updateCounters);
+}
+updateCounters();
+
+
+// Quiz
+const questions = [
+  {
+    q: "HOW MUCH HAS AVERAGE ATTENTION SPAN DECLINED SINCE 2000?",
+    opts: ["About 10%", "About 33%", "About 50%", "It hasn't declined"],
+    correct: 1,
+    feedback: "Since 2000, average human attention span has dropped from ~12 seconds to ~8 seconds — a decline of about 33%. Heavy social media users show attention spans as low as 5 seconds."
+  },
+  {
+    q: "WHAT PSYCHOLOGICAL MECHANISM DOES THE TIKTOK SCROLL MIMIC?",
+    opts: ["Classical conditioning", "Variable reward schedules", "Positive reinforcement only", "Social learning theory"],
+    correct: 1,
+    feedback: "Variable reward schedules — unpredictable, intermittent rewards — are the most powerful behavior-reinforcing mechanism known. Slot machines and TikTok both use this principle to maximize engagement."
+  },
+  {
+    q: "WHICH BRAIN REGION IS MOST WEAKENED BY CHRONIC SHORT-FORM CONSUMPTION?",
+    opts: ["Cerebellum", "Hippocampus", "Prefrontal Cortex", "Brainstem"],
+    correct: 2,
+    feedback: "The prefrontal cortex — responsible for focus, impulse control, and executive function — shows reduced activation in heavy short-form video users. This is the region most associated with 'deep work'."
+  },
+  {
+    q: "HOW QUICKLY CAN BOREDOM TOLERANCE START TO IMPROVE AFTER REDUCING USAGE?",
+    opts: ["6 months", "Several weeks", "3–5 days", "It doesn't improve"],
+    correct: 2,
+    feedback: "Research shows measurable improvements in sustained attention and boredom tolerance can begin within 3–5 days of significantly reducing short-form video consumption. The brain is highly plastic."
+  },
+  {
+    q: "WHAT PERCENTAGE OF THEIR SESSION DO HEAVY TIKTOK USERS SPEND IN A 'DISSOCIATIVE' AUTOPILOT STATE?",
+    opts: ["About 10%", "About 25%", "About 50%", "Over 60%"],
+    correct: 3,
+    feedback: "Studies tracking eye-movement and cognitive engagement suggest heavy users spend over 60% of sessions in a low-consciousness autopilot state — watching without meaningfully processing content."
+  }
+];
+
+
+let qIdx = 0, score = 0, answered = false;
+
+
+function renderQ() {
+  const q = questions[qIdx];
+  document.getElementById('quizQ').textContent = q.q;
+  const optsEl = document.getElementById('quizOpts');
+  optsEl.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-opt';
+    btn.textContent = opt;
+    btn.onclick = () => answer(i);
+    optsEl.appendChild(btn);
+  });
+  document.getElementById('quizFeedback').classList.remove('show');
+  document.getElementById('quizNext').style.display = 'none';
+  answered = false;
+  renderProgress();
+}
+
+
+function answer(idx) {
+  if (answered) return;
+  answered = true;
+  const q = questions[qIdx];
+  const opts = document.querySelectorAll('.quiz-opt');
+  opts.forEach((btn, i) => {
+    btn.style.pointerEvents = 'none';
+    if (i === q.correct) btn.classList.add('correct');
+    else if (i === idx && i !== q.correct) btn.classList.add('wrong');
+  });
+  if (idx === q.correct) score++;
+  const fb = document.getElementById('quizFeedback');
+  fb.textContent = q.feedback;
+  fb.classList.add('show');
+  document.getElementById('quizNext').style.display = 'block';
+  if (qIdx === questions.length - 1) {
+    document.getElementById('quizNext').textContent = 'See Results';
+  }
+}
+
+
+function nextQ() {
+  qIdx++;
+  if (qIdx >= questions.length) {
+    showResults();
+  } else {
+    renderQ();
+  }
+}
+
+
+function showResults() {
+  const pct = Math.round((score / questions.length) * 100);
+  document.getElementById('quizQ').innerHTML = `YOU SCORED ${score}/${questions.length}`;
+  document.getElementById('quizOpts').innerHTML = `
+    <div style="grid-column:1/-1;padding:32px 0;">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:80px;color:var(--accent${pct >= 60 ? '2' : '1'});text-shadow:0 0 40px var(--glow${pct >= 60 ? '2' : '1'});">${pct}%</div>
+      <div style="font-size:14px;color:var(--muted);margin-top:8px;">${pct >= 80 ? 'You know your neuroscience. Share this with someone who should.' : pct >= 60 ? 'Solid understanding. A few things to look up.' : 'Time to read more — your brain will thank you for it.'}</div>
+    </div>
+  `;
+  document.getElementById('quizFeedback').classList.remove('show');
+  document.getElementById('quizNext').style.display = 'none';
+  renderProgress();
+}
+
+
+function renderProgress() {
+  const prog = document.getElementById('quizProgress');
+  prog.innerHTML = '';
+  questions.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'quiz-dot' + (i === qIdx ? ' active' : i < qIdx ? ' done' : '');
+    prog.appendChild(d);
+  });
+}
+
+
+renderQ();
+</script>
+</body>
+</html>
+
